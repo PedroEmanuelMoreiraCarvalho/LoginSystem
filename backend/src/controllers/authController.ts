@@ -17,7 +17,7 @@ const authController = {
         res: Response,
         next: NextFunction
     ): Promise<void> => {
-    try {
+        try {
             const user_to_create = req.body;
 
             if(user_to_create.password !== user_to_create.confirmPassword) {

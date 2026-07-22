@@ -57,7 +57,11 @@ userSchema.pre<IUser>('save', async function(next) {
 userSchema.methods.comparePassword = async function(
     candidatePassword: string
 ): Promise<boolean> {
-    return bcrypt.compare(candidatePassword, this.password);
+    const user = await User.findOne({email: this.email}).select('password')
+    if(!user) {
+        throw new Error('Usuário não encontrado');
+    }
+    return bcrypt.compare(candidatePassword, user.password);
 };
 
 // Método estático para encontrar por email
