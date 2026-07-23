@@ -115,12 +115,34 @@ const authController = {
 
     // Obter perfil do usuário
     getProfile: async (
-        _req: IAuthRequest,
-        _res: Response,
+        req: IAuthRequest,
+        res: Response,
         next: NextFunction
     ): Promise<void> => {
         try {
-            // Implementar get profile
+            if(!req.user) {
+                const error = new Error('Usuário não autenticado');
+                (error as any).status = 401;
+                throw error;
+            }
+            
+            const user = await User.findById(req.user.id);
+            if (!user) {
+                const error = new Error('Usuário não encontrado');
+                (error as any).status = 404;
+                throw error;
+            }
+
+            res.json({
+                success: true,
+                message: 'Perfil do usuário obtido com sucesso',
+                user: {
+                    id: user._id.toString(),
+                    name: user.name,
+                    email: user.email
+                }
+            });
+
         } catch (error) {
             next(error);
         }
