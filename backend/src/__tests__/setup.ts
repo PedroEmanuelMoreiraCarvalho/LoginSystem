@@ -9,6 +9,10 @@ let mongoServer: MongoMemoryServer;
 
 // Configuração global antes de todos os testes
 beforeAll(async () => {
+    if (mongoose.connection.readyState !== 0) {
+        await mongoose.disconnect();
+    }
+
     mongoServer = await MongoMemoryServer.create();
     const mongoUri = mongoServer.getUri();
     

@@ -7,9 +7,24 @@ const authenticate = async (
   _res: Response,
   next: NextFunction
 ): Promise<void> => {
-  const { authorization } = req.headers;
+  const authHeader = req.headers['authorization']; 
   try {
-    const user_payload = verifyToken(authorization as string);
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      const error = new Error('Token não fornecido');
+      (error as any).status = 401;
+      throw error;
+    }
+
+    const token = authHeader.split(' ')[1];
+
+    try{
+      verifyToken(token as string);
+    } catch (error) {
+      const error_inv = new Error('Token inválido');
+      (error_inv as any).status = 401;
+      throw error_inv;
+    }
+    const user_payload = verifyToken(token as string);
     req.user = user_payload;
     next();
   } catch (error) {

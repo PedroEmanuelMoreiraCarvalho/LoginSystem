@@ -6,8 +6,10 @@ import {
     ILoginRequest, 
     IApiResponse, 
     IAuthRequest,
-    IUserResponse, 
-    ITokenResponse
+    IUserResponse,
+    ITokenUserResponse,
+    IUpdateProfileRequest,
+    IChangePasswordRequest
 } from '../types';
 
 const authController = {
@@ -29,7 +31,7 @@ const authController = {
             // Verificar se o email já está em uso
             const existingUser = await User.findOne({ email: user_to_create.email });
             if (existingUser) {
-                const error = new Error('Email já está em uso');
+                const error = new Error('Usuário já existe com este email');
                 (error as any).status = 400;
                 throw error;
             }
@@ -53,10 +55,10 @@ const authController = {
 
             const { token, expiresIn } = generateToken(new_user_payload);
 
-            const response: IApiResponse<ITokenResponse> = {
+            const response: IApiResponse<ITokenUserResponse> = {
                 success: true,
                 message: 'Usuário registrado com sucesso',
-                data: { token, expiresIn }
+                data: { token, expiresIn, user: new_user_payload }
             };
 
             // usuário criado com sucesso, retornando token JWT
@@ -100,10 +102,10 @@ const authController = {
 
             const { token, expiresIn } = generateToken(user_payload);
 
-            const response: IApiResponse<ITokenResponse> = {
+            const response: IApiResponse<ITokenUserResponse> = {
                 success: true,
                 message: 'Login realizado com sucesso',
-                data: { token, expiresIn }
+                data: { token, expiresIn, user: user_payload }
             };
 
             res.json(response);
@@ -150,12 +152,66 @@ const authController = {
 
     // Atualizar perfil
     updateProfile: async (
-        _req: IAuthRequest,
-        _res: Response,
+        req: IUpdateProfileRequest,
+        res: Response,
         next: NextFunction
     ): Promise<void> => {
         try {
-            // Implementar update profile
+            const { name, email, password, confirmPassword } = req.body;
+
+            const user = req.user;
+            if(!user) {
+                const error = new Error('Usuário não autenticado');
+                (error as any).status = 401;
+                throw error;
+            }
+
+            if(password && password !== confirmPassword) {
+                const error = new Error('As senhas não coincidem');
+                (error as any).status = 400;
+                throw error;
+            }
+
+            // Checar se email já existe para outro usuário
+            if(email) {
+                const existingUser = await User.findOne({ email });
+                if(existingUser && existingUser.id !== user.id) {
+                    const error = new Error('Este email já está em uso');
+                    (error as any).status = 400;
+                    throw error;
+                }
+            }
+
+            const user_to_update = await User.findById(user.id);
+            if (!user_to_update) {
+                const error = new Error('Usuário não encontrado');
+                (error as any).status = 404;
+                throw error;
+            }
+            // Verificar se a senha está correta
+            const isMatch = await user_to_update.comparePassword(password);
+            if (!isMatch) {
+                const error = new Error('Credenciais inválidas');
+                (error as any).status = 401;
+                throw error;
+            }
+
+            if(name) user_to_update.name = name;
+            if(email) user_to_update.email = email;
+
+            await user_to_update.save();
+            
+            const user_to_update_payload: IUserResponse = {
+                id: user_to_update._id.toString(),
+                name: user_to_update.name,
+                email: user_to_update.email
+            };
+
+            res.json({
+                success: true,
+                message: 'Perfil atualizado com sucesso',
+                user: user_to_update_payload
+            });
         } catch (error) {
             next(error);
         }
@@ -176,12 +232,65 @@ const authController = {
 
     // Alterar senha
     changePassword: async (
-        _req: IAuthRequest,
-        _res: Response,
+        req: IChangePasswordRequest,
+        res: Response,
         next: NextFunction
     ): Promise<void> => {
         try {
-        // Implementar change password
+            const { currentPassword, newPassword, confirmNewPassword } = req.body;
+
+            const user = req.user;
+            if(!user) {
+                const error = new Error('Usuário não autenticado');
+                (error as any).status = 401;
+                throw error;
+            }
+
+            if(newPassword !== confirmNewPassword) {
+                const error = new Error('As senhas não coincidem');
+                (error as any).status = 400;
+                throw error;
+            }
+
+            const user_to_update_password = await User.findById(user.id);
+            if (!user_to_update_password) {
+                const error = new Error('Usuário não encontrado');
+                (error as any).status = 404;
+                throw error;
+            }
+
+            // Verificar se a senha antiga está correta
+            const isMatch = await user_to_update_password.comparePassword(currentPassword);
+            if (!isMatch) {
+                const error = new Error('Senha atual incorreta');
+                (error as any).status = 401;
+                throw error;
+            }
+
+            // Verificar se nova senha é diferente da antiga
+            const isSamePassword = await user_to_update_password.comparePassword(newPassword);
+            if (isSamePassword) {
+                const error = new Error('A nova senha deve ser diferente da senha atual');
+                (error as any).status = 400;
+                throw error;
+            }
+
+            // Verificar se nova senha é igual à confirmação da nova senha
+            if (newPassword !== confirmNewPassword) {
+                const error = new Error('A nova senha e a confirmação da nova senha não coincidem');
+                (error as any).status = 400;
+                throw error;
+            }
+
+            user_to_update_password.password = newPassword;
+            await user_to_update_password.save();
+
+            
+            res.json({
+                success: true,
+                message: 'Senha alterada com sucesso'
+            });
+
         } catch (error) {
             next(error);
         }

@@ -16,9 +16,8 @@ const connectDB = async (): Promise<void> => {
       throw new Error('MONGODB_URI não está definida no .env');
     }
 
-    const conn = await mongoose.connect(mongoURI);
-    
-    console.log(`✅ MongoDB Conectado: ${conn.connection.host}`);
+    // const conn = await mongoose.connect(mongoURI);
+    await mongoose.connect(mongoURI);
     
     // Eventos de conexão
     mongoose.connection.on('error', (err) => {

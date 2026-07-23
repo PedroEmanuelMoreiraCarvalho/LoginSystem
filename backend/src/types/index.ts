@@ -26,6 +26,19 @@ export interface IAuthRequest extends Request {
   user?: IUserResponse;
 }
 
+export interface IUpdateProfileRequest extends IAuthRequest {
+  name?: string;
+  email?: string;
+  password?: string;
+  confirmPassword?: string;
+}
+
+export interface IChangePasswordRequest extends IAuthRequest {
+  currentPassword?: string;
+  newPassword?: string;
+  confirmNewPassword?: string;
+}
+
 export interface ILoginRequest {
   email: string;
   password: string;
@@ -43,6 +56,12 @@ export interface IApiResponse<T = any> {
   message: string;
   data?: T;
   errors?: any;
+}
+
+export interface ITokenUserResponse {
+  user: IUserResponse;
+  token: string;
+  expiresIn: string;
 }
 
 export interface ITokenResponse {

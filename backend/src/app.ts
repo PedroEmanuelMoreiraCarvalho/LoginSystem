@@ -43,15 +43,13 @@ app.get('/health', (_req: Request, res: Response) => {
 
 // Middleware de erro global
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-  console.error('❌ Erro:', err);
-  
     const response: IApiResponse = {
         success: false,
         message: err.message || 'Erro interno do servidor',
         errors: err.errors || undefined
     };
 
-  res.status(err.status || 500).json(response);
+    res.status(err.status || 500).json(response);
 });
 
 // Rota 404
