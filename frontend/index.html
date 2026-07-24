@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste da API de Autenticação</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .status-bar {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-dot.online {
+            background: #28a745;
+        }
+
+        .status-dot.offline {
+            background: #dc3545;
+        }
+
+        .token-display {
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ffc107;
+            word-break: break-all;
+            max-width: 400px;
+            font-size: 12px;
+            font-family: monospace;
+        }
+
+        .token-display.empty {
+            background: #e9ecef;
+            border-color: #ced4da;
+            color: #6c757d;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+        }
+
+        .card h3 {
+            color: #495057;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #495057;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #138496;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-group .btn {
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .response-area {
+            margin-top: 30px;
+            background: #1e1e1e;
+            border-radius: 12px;
+            padding: 20px;
+            color: #d4d4d4;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .response-area .response-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #333;
+        }
+
+        .response-area .response-header .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.success {
+            background: #28a745;
+            color: white;
+        }
+
+        .status-badge.error {
+            background: #dc3545;
+            color: white;
+        }
+
+        .status-badge.info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .response-area pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .response-area .timestamp {
+            color: #6c757d;
+            font-size: 12px;
+        }
+
+        .clear-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .clear-btn:hover {
+            background: #5a6268;
+        }
+
+        .section-title {
+            margin-top: 20px;
+            margin-bottom: 15px;
+            color: #495057;
+        }
+
+        .quick-tests {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .quick-tests .btn {
+            flex: 0 1 auto;
+            width: auto;
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+
+        .user-info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+            color: #0c5460;
+        }
+
+        .user-info .label {
+            font-weight: 600;
+        }
+
+        .api-url {
+            font-size: 13px;
+            color: #6c757d;
+            font-family: monospace;
+        }
+
+        .empty-state {
+            color: #6c757d;
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Teste da API de Autenticação</h1>
+        <p class="subtitle">Interface para testar todas as rotas de autenticação</p>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-indicator">
+                <span class="status-dot online" id="statusDot"></span>
+                <span id="statusText">API Online</span>
+                <span class="api-url" id="apiUrl">http://localhost:3000</span>
+            </div>
+            <div class="token-display empty" id="tokenDisplay">
+                ⚠️ Nenhum token disponível
+            </div>
+        </div>
+
+        <!-- User Info -->
+        <div id="userInfo" style="display: none;" class="user-info">
+            <strong>👤 Usuário autenticado:</strong>
+            <span id="userName">-</span> 
+            (<span id="userEmail">-</span>)
+            <span style="margin-left: 15px;">
+                <button class="clear-btn" onclick="logoutUser()">Sair</button>
+            </span>
+        </div>
+
+        <div class="grid">
+            <!-- Coluna Esquerda: Registro e Login -->
+            <div>
+                <!-- Registrar -->
+                <div class="card">
+                    <h3>📝 Registrar</h3>
+                    <div class="form-group">
+                        <label>Nome</label>
+                        <input type="text" id="regName" placeholder="João Silva" value="Teste Usuário">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="regEmail" placeholder="email@exemplo.com" value="teste@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Senha</label>
+                        <input type="password" id="regPassword" placeholder="Mínimo 6 caracteres" value="senha123">
+                    </div>
+                    <div class="form-group">
+                        <label>Confirmar Senha</label>
+                        <input type="password" id="regConfirmPassword" placeholder="Confirme a senha" value="senha123">
+                    </div>
+                    <button class="btn btn-primary" onclick="register()">📝 Registrar</button>
+                </div>
+
+                <!-- Login -->
+                <div class="card" style="margin-top: 20px;">
+                    <h3>🔑 Login</h3>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" placeholder="email@exemplo.com" value="teste@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Senha</label>
+                        <input type="password" id="loginPassword" placeholder="Senha" value="senha123">
+                    </div>
+                    <button class="btn btn-success" onclick="login()">🔑 Entrar</button>
+                </div>
+
+                <!-- Ações rápidas -->
+                <div class="card" style="margin-top: 20px;">
+                    <h3>⚡ Ações Rápidas</h3>
+                    <div class="quick-tests">
+                        <button class="btn btn-secondary" onclick="fillRegister()">Preencher Registro</button>
+                        <button class="btn btn-secondary" onclick="fillLogin()">Preencher Login</button>
+                        <button class="btn btn-danger" onclick="clearToken()">Limpar Token</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna Direita: Rotas Protegidas -->
+            <div>
+                <!-- Perfil -->
+                <div class="card">
+                    <h3>👤 Perfil</h3>
+                    <div class="btn-group">
+                        <button class="btn btn-info" onclick="getProfile()">📋 Ver Perfil</button>
+                        <button class="btn btn-warning" onclick="updateProfile()">✏️ Atualizar</button>
+                    </div>
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label>Novo Nome</label>
+                        <input type="text" id="updateName" placeholder="Novo nome" value="Usuário Atualizado">
+                    </div>
+                    <div class="form-group">
+                        <label>Novo Email</label>
+                        <input type="email" id="updateEmail" placeholder="novo@email.com" value="atualizado@example.com">
+                    </div>
+                </div>
+
+                <!-- Alterar Senha -->
+                <div class="card" style="margin-top: 20px;">
+                    <h3>🔒 Alterar Senha</h3>
+                    <div class="form-group">
+                        <label>Senha Atual</label>
+                        <input type="password" id="currentPassword" placeholder="Senha atual" value="senha123">
+                    </div>
+                    <div class="form-group">
+                        <label>Nova Senha</label>
+                        <input type="password" id="newPassword" placeholder="Nova senha" value="novaSenha456">
+                    </div>
+                    <div class="form-group">
+                        <label>Confirmar Nova Senha</label>
+                        <input type="password" id="confirmNewPassword" placeholder="Confirme nova senha" value="novaSenha456">
+                    </div>
+                    <button class="btn btn-danger" onclick="changePassword()">🔒 Alterar Senha</button>
+                </div>
+
+                <!-- Logout -->
+                <div class="card" style="margin-top: 20px;">
+                    <h3>🚪 Sair</h3>
+                    <button class="btn btn-secondary" onclick="logout()">🚪 Logout</button>
+                    <p style="font-size: 12px; color: #6c757d; margin-top: 10px;">
+                        ⚠️ O logout apenas limpa o token localmente
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Response Area -->
+        <div class="response-area" id="responseArea">
+            <div class="response-header">
+                <span style="font-weight: 600;">📡 Resposta da API</span>
+                <div>
+                    <span class="status-badge info" id="responseStatus">Aguardando...</span>
+                    <button class="clear-btn" onclick="clearResponse()" style="margin-left: 10px;">Limpar</button>
+                </div>
+            </div>
+            <div id="responseContent">
+                <div class="empty-state">
+                    🔍 As respostas das requisições aparecerão aqui
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== CONFIGURAÇÃO ====================
+        const API_URL = 'http://localhost:3000/api/auth';
+        let authToken = localStorage.getItem('authToken') || '';
+        let userData = null;
+
+        // ==================== UTILITÁRIOS ====================
+        function setToken(token, user) {
+            authToken = token;
+            userData = user;
+            if (token) {
+                localStorage.setItem('authToken', token);
+                if (user) {
+                    localStorage.setItem('userData', JSON.stringify(user));
+                }
+                document.getElementById('tokenDisplay').className = 'token-display';
+                document.getElementById('tokenDisplay').textContent = `🔑 Token: ${token.substring(0, 30)}...`;
+                document.getElementById('userInfo').style.display = 'block';
+                document.getElementById('userName').textContent = user?.name || 'Usuário';
+                document.getElementById('userEmail').textContent = user?.email || 'email@example.com';
+            } else {
+                clearToken();
+            }
+        }
+
+        function clearToken() {
+            authToken = '';
+            userData = null;
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('userData');
+            document.getElementById('tokenDisplay').className = 'token-display empty';
+            document.getElementById('tokenDisplay').textContent = '⚠️ Nenhum token disponível';
+            document.getElementById('userInfo').style.display = 'none';
+        }
+
+        function logoutUser() {
+            clearToken();
+            showResponse({ 
+                success: true, 
+                message: 'Logout realizado com sucesso (localmente)' 
+            }, 200, 'Logout');
+        }
+
+        function showResponse(data, status = 200, message = 'Sucesso') {
+            const responseContent = document.getElementById('responseContent');
+            const statusBadge = document.getElementById('responseStatus');
+            
+            let statusClass = 'info';
+            if (status >= 200 && status < 300) statusClass = 'success';
+            else if (status >= 400) statusClass = 'error';
+            
+            statusBadge.className = `status-badge ${statusClass}`;
+            statusBadge.textContent = `${status} - ${message}`;
+
+            const timestamp = new Date().toLocaleString('pt-BR');
+            
+            responseContent.innerHTML = `
+                <div class="timestamp">🕐 ${timestamp}</div>
+                <pre>${JSON.stringify(data, null, 2)}</pre>
+            `;
+        }
+
+        function clearResponse() {
+            document.getElementById('responseContent').innerHTML = `
+                <div class="empty-state">
+                    🔍 As respostas das requisições aparecerão aqui
+                </div>
+            `;
+            document.getElementById('responseStatus').className = 'status-badge info';
+            document.getElementById('responseStatus').textContent = 'Aguardando...';
+        }
+
+        function getHeaders() {
+            const headers = {
+                'Content-Type': 'application/json',
+            };
+            if (authToken) {
+                headers['Authorization'] = `Bearer ${authToken}`;
+            }
+            return headers;
+        }
+
+        async function apiRequest(endpoint, method, body = null) {
+            const url = `${API_URL}${endpoint}`;
+            const options = {
+                method: method,
+                headers: getHeaders(),
+            };
+            if (body) {
+                options.body = JSON.stringify(body);
+            }
+
+            try {
+                const response = await fetch(url, options);
+                const data = await response.json();
+                return { data, status: response.status };
+            } catch (error) {
+                return { 
+                    data: { 
+                        success: false, 
+                        message: `Erro de conexão: ${error.message}` 
+                    }, 
+                    status: 0 
+                };
+            }
+        }
+
+        function showRequestError(error) {
+            showResponse({
+                success: false,
+                message: `Erro: ${error.message || 'Erro desconhecido'}`,
+                errors: error.stack
+            }, 500, 'Erro');
+        }
+
+        // ==================== FUNÇÕES DE PREENCHIMENTO ====================
+        function fillRegister() {
+            document.getElementById('regName').value = 'Teste Usuário';
+            document.getElementById('regEmail').value = `teste${Date.now().toString().slice(-6)}@example.com`;
+            document.getElementById('regPassword').value = 'senha123';
+            document.getElementById('regConfirmPassword').value = 'senha123';
+            showResponse({ 
+                success: true, 
+                message: 'Campos de registro preenchidos com dados aleatórios' 
+            }, 200, 'Info');
+        }
+
+        function fillLogin() {
+            const email = document.getElementById('regEmail').value;
+            document.getElementById('loginEmail').value = email;
+            document.getElementById('loginPassword').value = document.getElementById('regPassword').value;
+            showResponse({ 
+                success: true, 
+                message: 'Campos de login preenchidos com os dados de registro' 
+            }, 200, 'Info');
+        }
+
+        // ==================== ROTAS DA API ====================
+
+        // 1. REGISTRAR
+        async function register() {
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+
+            if (!name || !email || !password || !confirmPassword) {
+                showResponse({
+                    success: false,
+                    message: 'Todos os campos são obrigatórios',
+                    errors: 'Preencha todos os campos'
+                }, 400, 'Erro de validação');
+                return;
+            }
+
+            const result = await apiRequest('/register', 'POST', { name, email, password, confirmPassword });
+            
+            if (result.status === 201 && result.data.success) {
+                const { user, token, expiresIn } = result.data.data;
+                setToken(token, user);
+                showResponse(result.data, result.status, 'Registro bem-sucedido');
+            } else {
+                showResponse(result.data, result.status, 'Falha no registro');
+            }
+        }
+
+        // 2. LOGIN
+        async function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                showResponse({
+                    success: false,
+                    message: 'Email e senha são obrigatórios'
+                }, 400, 'Erro de validação');
+                return;
+            }
+
+            const result = await apiRequest('/login', 'POST', { email, password });
+            
+            if (result.status === 200 && result.data.success) {
+                const { user, token, expiresIn } = result.data.data;
+                setToken(token, user);
+                showResponse(result.data, result.status, 'Login bem-sucedido');
+            } else {
+                showResponse(result.data, result.status, 'Falha no login');
+            }
+        }
+
+        // 3. PERFIL (GET)
+        async function getProfile() {
+            if (!authToken) {
+                showResponse({
+                    success: false,
+                    message: 'Você precisa estar autenticado'
+                }, 401, 'Não autenticado');
+                return;
+            }
+
+            const result = await apiRequest('/profile', 'GET');
+            showResponse(result.data, result.status, result.data.success ? 'Perfil obtido' : 'Falha ao obter perfil');
+            
+            if (result.data.success && result.data.data) {
+                setToken(authToken, result.data.data);
+            }
+        }
+
+        // 4. ATUALIZAR PERFIL (PUT)
+        async function updateProfile() {
+            if (!authToken) {
+                showResponse({
+                    success: false,
+                    message: 'Você precisa estar autenticado'
+                }, 401, 'Não autenticado');
+                return;
+            }
+
+            const name = document.getElementById('updateName').value;
+            const email = document.getElementById('updateEmail').value;
+
+            const body = {};
+            if (name) body.name = name;
+            if (email) body.email = email;
+
+            const result = await apiRequest('/profile', 'PUT', body);
+            showResponse(result.data, result.status, result.data.success ? 'Perfil atualizado' : 'Falha na atualização');
+            
+            if (result.data.success && result.data.data) {
+                setToken(authToken, result.data.data);
+            }
+        }
+
+        // 5. ALTERAR SENHA
+        async function changePassword() {
+            if (!authToken) {
+                showResponse({
+                    success: false,
+                    message: 'Você precisa estar autenticado'
+                }, 401, 'Não autenticado');
+                return;
+            }
+
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+
+            if (!currentPassword || !newPassword || !confirmNewPassword) {
+                showResponse({
+                    success: false,
+                    message: 'Todos os campos são obrigatórios'
+                }, 400, 'Erro de validação');
+                return;
+            }
+
+            const result = await apiRequest('/change-password', 'POST', {
+                currentPassword,
+                newPassword,
+                confirmNewPassword
+            });
+            
+            showResponse(result.data, result.status, result.data.success ? 'Senha alterada' : 'Falha ao alterar senha');
+        }
+
+        // 6. LOGOUT
+        async function logout() {
+            if (!authToken) {
+                showResponse({
+                    success: false,
+                    message: 'Você não está autenticado'
+                }, 401, 'Não autenticado');
+                return;
+            }
+
+            const result = await apiRequest('/logout', 'POST');
+            showResponse(result.data, result.status, result.data.success ? 'Logout bem-sucedido' : 'Falha no logout');
+            
+            if (result.data.success) {
+                clearToken();
+            }
+        }
+
+        // ==================== INICIALIZAÇÃO ====================
+        // Carregar token salvo
+        const savedToken = localStorage.getItem('authToken');
+        const savedUser = localStorage.getItem('userData');
+        if (savedToken) {
+            try {
+                const user = savedUser ? JSON.parse(savedUser) : null;
+                setToken(savedToken, user);
+                // Verificar se o token ainda é válido
+                getProfile();
+            } catch (e) {
+                clearToken();
+            }
+        }
+
+        // Configurar API URL
+        const port = prompt('Digite a porta da API (padrão: 3000):', '3000');
+        if (port) {
+            document.getElementById('apiUrl').textContent = `http://localhost:${port}`;
+            // Atualizar API_URL
+            const newPort = port || '3000';
+            window.API_URL = `http://localhost:${newPort}/api/auth`;
+        }
+
+        // Tecla Enter para enviar
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const target = e.target;
+                if (target.id === 'regPassword' || target.id === 'regConfirmPassword') {
+                    register();
+                } else if (target.id === 'loginPassword') {
+                    login();
+                }
+            }
+        });
+
+        console.log('🚀 API Test Interface loaded!');
+        console.log('📝 Use as funções: register(), login(), getProfile(), etc.');
+    </script>
+</body>
+</html>
