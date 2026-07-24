@@ -53,12 +53,12 @@ const authController = {
                 email: newUser.email
             };
 
-            const { token, expiresIn } = generateToken(new_user_payload);
+            const { token, expiresIn, tokenId } = generateToken(new_user_payload);
 
             const response: IApiResponse<ITokenUserResponse> = {
                 success: true,
                 message: 'Usuário registrado com sucesso',
-                data: { token, expiresIn, user: new_user_payload }
+                data: { token, expiresIn, tokenId, user: new_user_payload }
             };
 
             // usuário criado com sucesso, retornando token JWT
@@ -100,12 +100,12 @@ const authController = {
                 email: user.email
             };
 
-            const { token, expiresIn } = generateToken(user_payload);
+            const { token, expiresIn, tokenId } = generateToken(user_payload);
 
             const response: IApiResponse<ITokenUserResponse> = {
                 success: true,
                 message: 'Login realizado com sucesso',
-                data: { token, expiresIn, user: user_payload }
+                data: { token, expiresIn, tokenId, user: user_payload }
             };
 
             res.json(response);

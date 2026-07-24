@@ -62,9 +62,11 @@ export interface ITokenUserResponse {
   user: IUserResponse;
   token: string;
   expiresIn: string;
+  tokenId: string;
 }
 
 export interface ITokenResponse {
   token: string;
   expiresIn: string;
+  tokenId: string;
 }
